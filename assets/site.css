@@ -1,0 +1,498 @@
+/* Ebony and ivory carry everything, gold is the tonic and nothing else. Two shapes: what can be pressed is a key, a
+   place is a circle. The values are those of the app. System fonts only; nothing is loaded from elsewhere. */
+
+:root {
+  color-scheme: light;
+  --ground: #F2EEE6;
+  --surface: #FCFAF5;
+  --hairline: #D8D2C6;
+  --text: #1B1815;
+  --text-2: #5A544B;
+  --ink: #1B1815;
+  --on-ink: #FCFAF5;
+  --ink-front: #4A433C;
+  --key-front: #D3CCBF;
+  --chosen: #DDD7CA;
+  --tonic-text: #8A5A00;
+  --case: #171411;
+  --white-key: #FCFAF5;
+  --white-front: #D3CCBF;
+  --black-key: #1B1815;
+  --black-front: #4A433C;
+  --label-white: #5A544B;
+  --label-black: #CFC8BB;
+  --gold: #F2AD1F;
+  --gold-front: #C48A0D;
+  --on-gold: #1B1815;
+  --sounding: #7B7366;
+
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --signs: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --side: clamp(1.25rem, 5vw, 4rem);
+  --edge: max(var(--side), calc(50vw - 41rem + var(--side)));   /* the same left edge as the 82rem wide sections */
+  --white-width: max(40px, calc(100vw / 22));
+  --keys-height: clamp(104px, 21vh, 200px);
+}
+
+/* Light is major, dark is minor: the system's choice first, then the key the visitor picks (data-mode). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="major"]) {
+    color-scheme: dark;
+    --ground: #141210;
+    --surface: #211E1A;
+    --hairline: #3A3530;
+    --text: #F3EFE7;
+    --text-2: #B5AEA2;
+    --ink: #F3EFE7;
+    --on-ink: #141210;
+    --ink-front: #BDB6A9;
+    --key-front: #3D3731;
+    --chosen: #38332D;
+    --tonic-text: #F4B63A;
+    --case: #0A0908;
+    --white-key: #DAD5CA;
+    --white-front: #ADA79A;
+    --black-key: #12100E;
+    --black-front: #3A342E;
+    --label-white: #4A453D;
+    --label-black: #BDB6A9;
+  }
+}
+
+:root[data-mode="minor"] {
+  color-scheme: dark;
+  --ground: #141210;
+  --surface: #211E1A;
+  --hairline: #3A3530;
+  --text: #F3EFE7;
+  --text-2: #B5AEA2;
+  --ink: #F3EFE7;
+  --on-ink: #141210;
+  --ink-front: #BDB6A9;
+  --key-front: #3D3731;
+  --chosen: #38332D;
+  --tonic-text: #F4B63A;
+  --case: #0A0908;
+  --white-key: #DAD5CA;
+  --white-front: #ADA79A;
+  --black-key: #12100E;
+  --black-front: #3A342E;
+  --label-white: #4A453D;
+  --label-black: #BDB6A9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block: 1.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 1.0625rem/1.55 var(--sans);
+  transition: background-color .24s ease-out, color .24s ease-out;
+}
+
+h1, h2, h3, p, figure, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* A link that is a line of its own gets a full touch height. */
+.single { display: inline-block; padding-block: .6rem; }
+button { font: inherit; color: inherit; }
+
+h1, h2, h3 { text-wrap: balance; }
+h1, h2 { letter-spacing: -.025em; }
+h2 { font-size: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem); font-weight: 700; line-height: 1.08; }
+h3 { font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
+
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--side);
+  top: -4rem;
+  z-index: 10;
+  padding: .5rem 1rem;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.skip:focus { top: .5rem; }
+
+/* The name of a key stays on one line. */
+.nowrap { white-space: nowrap; }
+
+/* Head and foot */
+
+.notice { padding: .625rem var(--edge); border-bottom: 1px solid var(--hairline); color: var(--text-2); font-size: .9375rem; }
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem var(--edge);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: .625rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+.brand img { width: 2.25rem; height: 2.25rem; }
+.top ul, .foot ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.top li a, .foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+.foot {
+  padding: 2rem var(--edge) 3rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-2);
+  font-size: .9375rem;
+}
+.foot p { max-width: 44rem; margin-top: 1rem; }
+
+/* What can be pressed: a key with a front edge that goes down */
+
+.key-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .375rem 1rem calc(.375rem + 3px);
+  border: 1px solid var(--key-front);
+  border-radius: 4px 4px 12px 12px;
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--key-front);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .09s ease-out, box-shadow .09s ease-out;
+}
+.key-button:active, .key-button.is-down {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 var(--key-front);
+}
+.key-button.is-down { background: var(--chosen); }
+.key-button--main {
+  min-height: 3.375rem;
+  padding-inline: 1.5rem;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: inset 0 -3px 0 var(--ink-front);
+}
+.key-button--main:active { box-shadow: inset 0 -1px 0 var(--ink-front); }
+
+.play-sign, .stop-sign { width: .75rem; height: .75rem; fill: currentColor; }
+.stop-sign, .is-down .play-sign { display: none; }
+.is-down .stop-sign { display: block; }
+
+/* The stage: the opening, the exercises and the keyboard they share. The keyboard stays at the lower edge of the
+   window as long as something on the page can be heard on it. */
+
+.opening {
+  display: grid;
+  gap: 2.5rem var(--side);
+  align-items: center;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--side) 3rem;
+}
+.opening h1 {
+  font-size: clamp(2.75rem, 1.35rem + 6vw, 6rem);
+  font-weight: 750;
+  line-height: .98;
+  letter-spacing: -.04em;
+}
+.opening .lead { max-width: 34rem; margin-top: 1.5rem; font-size: clamp(1.125rem, 1rem + .5vw, 1.3125rem); }
+.store { margin-top: 1.75rem; font-weight: 600; }
+
+@media (min-width: 60rem) {
+  .opening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    min-height: calc(100svh - var(--keys-height) - 4.25rem);
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* The circle of fifths: C and a at the top, every step clockwise one sharp more; minor keys inside */
+
+.circle {
+  position: relative;
+  width: min(100%, 27rem, calc(100svh - var(--keys-height) - 9rem));
+  min-width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  font-family: var(--signs);
+  container-type: inline-size;
+}
+.circle::before, .circle::after {
+  content: "";
+  position: absolute;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+}
+.circle::before { inset: 7.5%; }
+.circle::after { inset: 22.5%; }
+@supports not (width: 1cqi) {   /* Safari 15 */
+  .circle { width: 20rem; }
+  .spot--major { --radius: 8.5rem !important; }
+  .spot--minor { --radius: 5.5rem !important; }
+}
+
+.spot {
+  --turn: calc(var(--n) * 30deg);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  margin: -1.4375rem;
+  border-radius: 50%;
+  transform: rotate(var(--turn)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--turn) * -1));
+  cursor: pointer;
+}
+.spot--major { --radius: 42.5cqi; font-size: 1.125rem; font-weight: 650; }
+.spot--minor { --radius: 27.5cqi; width: 2.5rem; height: 2.5rem; margin: -1.25rem; font-size: .9375rem; font-weight: 500; }
+.spot input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.spot span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--ground);
+  transition: background-color .12s ease-out;
+}
+.spot:hover span { border-color: var(--text-2); }
+.spot input:checked + span { border-color: var(--gold-front); background: var(--gold); color: var(--on-gold); }
+.spot input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
+
+.centre {
+  position: absolute;
+  inset: 34%;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .5rem;
+  text-align: center;
+}
+.centre output { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.centre .key-button { font-family: var(--sans); font-size: .9375rem; }
+.circle-hint { max-width: 24rem; margin: 1.25rem auto 0; color: var(--text-2); text-align: center; }
+
+/* The exercises stand between hairlines, like the systems of a score */
+
+.exercises { max-width: 82rem; margin: 0 auto; padding: clamp(3rem, 8vw, 7rem) var(--side) clamp(3rem, 6vw, 5rem); }
+.exercises > p { max-width: 38rem; margin-top: 1rem; }
+.exercises ul { display: grid; gap: 0 var(--side); margin-top: 2.5rem; }
+.exercises li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: .25rem 1.25rem;
+  padding: 1.125rem 0;
+  border-top: 1px solid var(--hairline);
+}
+.exercises li p { grid-column: 1; color: var(--text-2); }
+.exercises li .key-button { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-width: 3rem; padding-inline: .75rem; }
+@media (min-width: 52rem) { .exercises ul { grid-template-columns: 1fr 1fr; } }
+
+/* The keyboard */
+
+.keys {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--case);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.keys::-webkit-scrollbar { display: none; }
+.keys-row { position: relative; display: flex; width: calc(var(--white-width) * 22); height: var(--keys-height); padding-top: 4px; }
+@media (max-height: 30rem) { .keys { position: static; } }
+
+.note {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: 600 .8125rem/1 var(--signs);
+  touch-action: pan-x;
+  -webkit-tap-highlight-color: transparent;
+}
+.note--white {
+  width: calc(var(--white-width) - 2px);
+  margin-right: 2px;
+  height: 100%;
+  border-radius: 0 0 6px 6px;
+  background: var(--white-key);
+  box-shadow: inset 0 -4px 0 var(--white-front);
+  color: var(--label-white);
+}
+.note--black {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * var(--white-width) - var(--white-width) * .3 - 1px);
+  z-index: 1;
+  width: calc(var(--white-width) * .6);
+  height: 62%;
+  border-radius: 0 0 4px 4px;
+  background: var(--black-key);
+  box-shadow: inset 0 -4px 0 var(--black-front);
+  color: var(--label-black);
+}
+.note:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
+.note.is-sounding { background: var(--sounding); box-shadow: none; color: #fff; }
+
+/* What belongs to the key: a dot in ink. The tonic: a ring around a dot on gold. */
+.note b { position: absolute; left: 50%; bottom: 2.375rem; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; }
+.note i { position: absolute; left: 0; right: 0; bottom: .9375rem; font-style: normal; text-align: center; }
+.note--black b { bottom: 1.875rem; }
+.note--black i { bottom: .6875rem; font-size: .6875rem; }
+.note.in-key b { background: currentColor; }
+.note--white.in-key b { background: #1B1815; }
+.note--black.in-key b { background: #F3EFE7; }
+.note.is-sounding b { background: #fff; }
+.note.is-tonic b {
+  bottom: 1.8125rem;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border: 2px solid var(--gold-front);
+  background: radial-gradient(circle, var(--on-gold) 0 2.5px, var(--gold) 3px 5px, var(--on-gold) 5.5px 7px, var(--gold) 7.5px);
+}
+.note--black.is-tonic b { bottom: 1.5rem; width: 20px; height: 20px; margin-left: -10px; }
+
+/* From the app */
+
+.app { max-width: 82rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) var(--side); }
+.shots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(76%, 19rem);
+  gap: 1.5rem;
+  margin: 2.5rem calc(var(--side) * -1) 0;
+  padding: 0 var(--side) 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+}
+.shots figure { scroll-snap-align: start; }
+.shots img { width: 100%; border: 1px solid var(--hairline); border-radius: 1.75rem; }
+.shots figcaption { margin-top: 1.25rem; }
+.shots figcaption p { margin-top: .375rem; color: var(--text-2); }
+.in-minor { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="major"]) .in-major { display: none; }
+  :root:not([data-mode="major"]) .in-minor { display: block; }
+}
+:root[data-mode="minor"] .in-major { display: none; }
+:root[data-mode="minor"] .in-minor { display: block; }
+@media (min-width: 64rem) {
+  .shots { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-inline: 0; padding-inline: 0; overflow: visible; }
+}
+
+.own {
+  display: grid;
+  gap: 2rem var(--side);
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 var(--side) clamp(4rem, 9vw, 8rem);
+}
+.own p { max-width: 36rem; margin-top: 1rem; }
+.facts { border-bottom: 1px solid var(--hairline); }
+.facts div { display: grid; gap: 0 1.5rem; padding: .875rem 0; border-top: 1px solid var(--hairline); }
+.facts dt { font-weight: 650; }
+.facts dd { color: var(--text-2); }
+@media (min-width: 30rem) { .facts div { grid-template-columns: 9rem 1fr; } }
+@media (min-width: 60rem) { .own { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* Text pages: help, privacy, legal */
+
+.text { max-width: 46rem; margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) var(--side) clamp(4rem, 9vw, 7rem); }
+.text h1 { font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem); font-weight: 750; line-height: 1.02; letter-spacing: -.035em; hyphens: auto; }
+.text h2 { margin-top: 3rem; font-size: 1.5rem; }
+.text h3 { margin-top: 1.75rem; }
+.text p, .text ul { margin-top: .875rem; }
+.text ul { padding-left: 1.25rem; list-style: disc; }
+.text li + li { margin-top: .375rem; }
+.text address { font-style: normal; }
+.text .key-button { margin-top: 1.5rem; }
+.text .date { margin-top: 3rem; color: var(--text-2); }
+
+.questions { margin-top: 1.5rem; border-bottom: 1px solid var(--hairline); }
+.questions details { border-top: 1px solid var(--hairline); }
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after {
+  content: "";
+  flex: none;
+  width: .625rem;
+  height: .625rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform .12s ease-out;
+}
+.questions details[open] summary::after { transform: translateY(25%) rotate(225deg); }
+.questions details p { margin: 0 2rem 1.25rem 0; color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --text-2: #3E3932; --hairline: #8E877A; }
+  :root[data-mode="minor"] { --text-2: #D3CDC2; --hairline: #756E63; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-mode="major"]) { --text-2: #D3CDC2; --hairline: #756E63; }
+}
+
+@media print {
+  .top nav, .keys, .skip { display: none; }
+}
