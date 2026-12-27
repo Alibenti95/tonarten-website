@@ -455,6 +455,23 @@ h3 { font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
 .text .key-button { margin-top: 1.5rem; }
 .text .date { margin-top: 3rem; color: var(--text-2); }
 
+/* The contact form: a field is a sheet to write on, with an outline that can be made out on every ground. */
+.letter label { display: block; margin-top: 1.25rem; font-weight: 650; }
+.letter input, .letter textarea {
+  display: block;
+  width: 100%;
+  margin-top: .375rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--text-2);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  appearance: none;
+}
+.letter textarea { resize: vertical; }
+.letter + p { margin-top: 1.5rem; }
+
 .questions { margin-top: 1.5rem; border-bottom: 1px solid var(--hairline); }
 .questions details { border-top: 1px solid var(--hairline); }
 .questions summary {

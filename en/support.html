@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self' https://submit-form.com">
 <meta name="robots" content="noindex">
 <title>Help and Contact for Tonika</title>
 <meta name="description" content="Answers to common questions about Tonika, the ear training app, and how to reach support.">
@@ -45,7 +45,7 @@
 <main id="inhalt">
 <article class="text">
 <h1>Help and contact</h1>
-<p>If your question isn’t answered here, write to <a href="mailto:wirkstoffe.support@icloud.com">wirkstoffe.support@icloud.com</a>. It helps to know your iPhone model, the iOS version and the version of Tonika, which you find in the app’s settings in the row “Version”.</p>
+<p>If your question isn’t answered here, <a href="#contact">write to us</a>.</p>
 
 <h2>Common questions</h2>
 <div class="questions">
@@ -86,6 +86,23 @@
 <p>Apple handles the purchase. You can request a refund from Apple at <a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a>.</p>
 </details>
 </div>
+
+<h2 id="contact">Write to us</h2>
+<p>If something in the app isn’t working, please include your iPhone model, the iOS version and the version of Tonika. You’ll find it in the app’s settings in the row “Version”.</p>
+<form class="letter" action="https://submit-form.com/IafR94Wre" method="post">
+<label for="email">Your email address</label>
+<input type="email" id="email" name="email" autocomplete="email" required>
+<label for="message">Your message</label>
+<textarea id="message" name="nachricht" rows="7" required></textarea>
+<input type="checkbox" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+<input type="hidden" name="_email.subject" value="Kontaktformular Tonika">
+<input type="hidden" name="_redirect" value="https://alibenti95.github.io/tonarten-website/en/sent.html">
+<input type="hidden" name="_error" value="https://alibenti95.github.io/tonarten-website/en/not-sent.html">
+<input type="hidden" name="_append" value="false">
+<p>The form runs on the service Formspark. The <a href="privacy.html#contact">privacy policy</a> says what is stored.</p>
+<button type="submit" class="key-button key-button--main">Send</button>
+</form>
+<p>Or by email: <a href="mailto:wirkstoffe.support@icloud.com">wirkstoffe.support@icloud.com</a></p>
 </article>
 </main>
 <footer class="foot">
